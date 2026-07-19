@@ -27,14 +27,14 @@ export default function EmailModal({ isOpen, onClose, onEmailSent }: EmailModalP
       const signatureName = withName && name.trim() ? name.trim() : '';
       const body = templateData.bodyTemplate.replace('[User Name]', signatureName);
 
-      // 3. Build mailto URL
+      // 3. Build Gmail Compose URL
       const ccList = templateData.cc.join(',');
       const subject = encodeURIComponent(templateData.subject);
       const encodedBody = encodeURIComponent(body);
-      const mailtoUrl = `mailto:${templateData.to}?cc=${ccList}&subject=${subject}&body=${encodedBody}`;
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${templateData.to}&cc=${ccList}&su=${subject}&body=${encodedBody}`;
 
-      // 4. Open mail client
-      window.location.href = mailtoUrl;
+      // 4. Open Gmail Compose in a new tab
+      window.open(gmailUrl, '_blank');
     } catch (err) {
       console.error('Failed to prepare email:', err);
     } finally {
@@ -79,7 +79,7 @@ export default function EmailModal({ isOpen, onClose, onEmailSent }: EmailModalP
 
             {/* Description */}
             <p className="text-sm text-gray-400 mb-6 leading-relaxed">
-              This will open your default mail app with the pre-filled letter. You can optionally sign your name below, or skip to send anonymously.
+              This will open Gmail Compose in a new tab with the pre-filled letter. You can optionally sign your name below, or skip to send anonymously.
             </p>
 
             {/* Input Field */}
