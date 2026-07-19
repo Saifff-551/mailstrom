@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Hero from '../components/Hero';
 import Stats from '../components/Stats';
-import EmailCard from '../components/EmailCard';
+import EmailModal from '../components/EmailModal';
 import ShareCard from '../components/ShareCard';
 import PetitionForm from '../components/PetitionForm';
 import FAQ from '../components/FAQ';
@@ -19,6 +19,7 @@ export default function Home() {
     daily_visitors: 0,
     countries_reached: 0
   });
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
 
   const loadStats = async () => {
     try {
@@ -50,12 +51,11 @@ export default function Home() {
         <Hero 
           emailsPrepared={stats.emails_prepared} 
           petitionSignatures={stats.petition_signatures} 
+          onSendEmailClick={() => setIsEmailModalOpen(true)}
         />
         
         <div className="relative z-10 border-t border-white/5 bg-gradient-to-b from-[#0B0B0F] via-[#0D0D14] to-[#0B0B0F]">
           <Stats stats={stats} />
-          
-          <EmailCard onEmailPrepared={loadStats} />
           
           <div className="border-t border-white/5">
             <ShareCard onShareCompleted={loadStats} />
@@ -73,8 +73,15 @@ export default function Home() {
 
       <Footer />
 
+      {/* Email Prompt Modal overlay */}
+      <EmailModal 
+        isOpen={isEmailModalOpen} 
+        onClose={() => setIsEmailModalOpen(false)} 
+        onEmailSent={loadStats} 
+      />
+
       {/* Floating Bottom Navigator for mobile */}
-      <StickyActionBar />
+      <StickyActionBar onSendEmailClick={() => setIsEmailModalOpen(true)} />
     </div>
   );
 }

@@ -6,9 +6,10 @@ import { Mail, PenTool, Share2 } from 'lucide-react';
 interface HeroProps {
   emailsPrepared: number;
   petitionSignatures: number;
+  onSendEmailClick: () => void;
 }
 
-export default function Hero({ emailsPrepared, petitionSignatures }: HeroProps) {
+export default function Hero({ emailsPrepared, petitionSignatures, onSendEmailClick }: HeroProps) {
   return (
     <section className="relative min-h-[90vh] flex flex-col items-center justify-center text-center px-4 py-20 overflow-hidden bg-radial-glow">
       {/* Decorative Glow Blobs */}
@@ -54,13 +55,13 @@ export default function Hero({ emailsPrepared, petitionSignatures }: HeroProps) 
           transition={{ duration: 0.8, delay: 0.3 }}
           className="flex flex-col sm:flex-row gap-4 mb-16 w-full sm:w-auto px-4"
         >
-          <a 
-            href="#email-section"
-            className="flex items-center justify-center gap-2 px-8 py-4 rounded-xl glow-button-blue text-black font-semibold text-base transition-all hover:scale-[1.03] active:scale-95"
+          <button 
+            onClick={onSendEmailClick}
+            className="flex items-center justify-center gap-2 px-8 py-4 rounded-xl glow-button-blue text-black font-semibold text-base transition-all hover:scale-[1.03] active:scale-95 cursor-pointer"
           >
             <Mail size={18} />
             Send Email
-          </a>
+          </button>
           <a 
             href="#petition-section"
             className="flex items-center justify-center gap-2 px-8 py-4 rounded-xl glow-button-purple text-white font-semibold text-base transition-all hover:scale-[1.03] active:scale-95"

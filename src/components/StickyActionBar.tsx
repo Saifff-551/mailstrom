@@ -4,7 +4,11 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, PenTool, Share2, Compass, X } from 'lucide-react';
 
-export default function StickyActionBar() {
+interface StickyActionBarProps {
+  onSendEmailClick: () => void;
+}
+
+export default function StickyActionBar({ onSendEmailClick }: StickyActionBarProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -46,8 +50,14 @@ export default function StickyActionBar() {
                   return (
                     <a
                       key={act.label}
-                      href={act.href}
-                      onClick={() => setIsOpen(false)}
+                      href={act.label === 'Send Email' ? undefined : act.href}
+                      onClick={(e) => {
+                        setIsOpen(false);
+                        if (act.label === 'Send Email') {
+                          e.preventDefault();
+                          onSendEmailClick();
+                        }
+                      }}
                       className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold tracking-wide border border-white/10 ${act.color} w-full cursor-pointer`}
                     >
                       <Icon size={14} />
