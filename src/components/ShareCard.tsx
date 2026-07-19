@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Download, Copy, Check } from 'lucide-react';
+import { Download, Copy, Check, Sparkles } from 'lucide-react';
+import { incrementStat, generatePoster } from '../utils/api';
 
 function InstagramIcon({ size = 16 }: { size?: number }) {
   return (
@@ -24,7 +25,7 @@ function InstagramIcon({ size = 16 }: { size?: number }) {
     </svg>
   );
 }
-import { incrementStat } from '../utils/api';
+
 
 interface ShareCardProps {
   onShareCompleted: () => void;
@@ -32,8 +33,24 @@ interface ShareCardProps {
 
 export default function ShareCard({ onShareCompleted }: ShareCardProps) {
   const [copied, setCopied] = useState(false);
-  
-  const campaignCaption = "I am taking action for education reforms and student rights! Join me, review and send your pre-filled email, and sign the petition. Your voice matters. ⚡\n\nParticipate here: https://mailstorm.civic\n\n#EducationReform #ProjectMailStorm #YouthVoice #YourVoiceMatters";
+  const [posterImage, setPosterImage] = useState('/poster.png');
+  const [campaignCaption, setCampaignCaption] = useState(
+    "I am taking action for education reforms and student rights! Join me, review and send your pre-filled email, and sign the petition. Your voice matters. ⚡\n\nParticipate here: https://mailstorm.civic\n\n#EducationReform #ProjectMailStorm #YouthVoice #YourVoiceMatters"
+  );
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const handleGenerateAIPoster = async () => {
+    setIsGenerating(true);
+    try {
+      const data = await generatePoster();
+      setPosterImage(data.image);
+      setCampaignCaption(data.caption);
+    } catch (err) {
+      console.error('Failed to generate AI poster:', err);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   const handleCopyCaption = async () => {
     try {
@@ -54,8 +71,10 @@ export default function ShareCard({ onShareCompleted }: ShareCardProps) {
     try {
       // Trigger native download
       const link = document.createElement('a');
-      link.href = '/poster.png';
-      link.download = 'mailstorm-campaign-poster.png';
+      link.href = posterImage;
+      link.download = posterImage.startsWith('data:image/svg+xml') 
+        ? 'mailstorm-campaign-poster.svg' 
+        : 'mailstorm-campaign-poster.png';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -103,15 +122,15 @@ export default function ShareCard({ onShareCompleted }: ShareCardProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           {/* Campaign Poster Preview */}
           <div className="flex flex-col items-center">
-            <div className="relative group rounded-xl overflow-hidden border border-white/10 glow-purple max-w-[280px]">
+            <div className={`relative group rounded-xl overflow-hidden border ${isGenerating ? 'border-electric-blue animate-pulse' : 'border-white/10'} glow-purple max-w-[280px]`}>
               <img 
-                src="/poster.png" 
+                src={posterImage} 
                 alt="Campaign Poster Preview" 
                 className="w-full h-auto object-cover aspect-[4/5] group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent flex items-end justify-center p-4">
                 <span className="text-[10px] font-mono tracking-widest text-electric-blue bg-black/60 px-3 py-1 rounded-full border border-electric-blue/20">
-                  CAMPAIGN POSTER
+                  {isGenerating ? 'GENERATING AI...' : 'CAMPAIGN POSTER'}
                 </span>
               </div>
             </div>
@@ -131,8 +150,27 @@ export default function ShareCard({ onShareCompleted }: ShareCardProps) {
 
             <div className="flex flex-col gap-3">
               <button 
+                onClick={handleGenerateAIPoster}
+                disabled={isGenerating}
+                className="flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl border border-electric-blue bg-electric-blue/5 hover:bg-electric-blue hover:text-black text-electric-blue transition-all active:scale-95 font-semibold text-sm cursor-pointer disabled:opacity-50"
+              >
+                {isGenerating ? (
+                  <>
+                    <span className="w-4 h-4 rounded-full border-2 border-electric-blue border-t-transparent animate-spin" />
+                    Generating AI Poster...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles size={16} />
+                    Generate Resignation Poster (AI)
+                  </>
+                )}
+              </button>
+
+              <button 
                 onClick={handleDownloadPoster}
-                className="flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl border border-electric-blue bg-electric-blue/5 hover:bg-electric-blue hover:text-black text-electric-blue transition-all active:scale-95 font-semibold text-sm cursor-pointer"
+                disabled={isGenerating}
+                className="flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl border border-white/10 hover:border-white/20 bg-white/3 hover:bg-white/5 text-white transition-all active:scale-95 font-semibold text-sm cursor-pointer disabled:opacity-50"
               >
                 <Download size={16} />
                 Download Campaign Poster

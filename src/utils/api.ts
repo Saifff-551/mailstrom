@@ -111,3 +111,20 @@ export async function submitPetition(input: PetitionInput): Promise<any> {
     return { success: true, local: true };
   }
 }
+
+export async function generatePoster(): Promise<{ image: string; caption: string }> {
+  try {
+    const res = await fetch(`${BASE_URL}/generate-poster`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    if (!res.ok) throw new Error('API failed to generate poster');
+    return await res.json();
+  } catch (err) {
+    console.warn('Failed to call generate-poster API. Falling back to local template values.');
+    return {
+      image: '/poster.png',
+      caption: "Education Minister Dharmendra Pradhan must take responsibility for paper leaks and severe mismanagement in competitive exams like NEET-UG. Step down to ensure a transparent investigation! ⚡\n\nTake action now: http://localhost:3000\n\n#EducationReform #ProjectMailStorm #NEETLeaks #DharmendraPradhanResign"
+    };
+  }
+}
