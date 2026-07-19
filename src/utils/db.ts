@@ -26,7 +26,7 @@ const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 
 const isSupabaseEnabled = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 
-const JSON_DB_DIR = path.join(__dirname, '..', 'data');
+const JSON_DB_DIR = path.join(process.cwd(), 'data');
 const JSON_DB_PATH = path.join(JSON_DB_DIR, 'db.json');
 
 // Initialize local JSON DB if needed
@@ -51,16 +51,13 @@ function initLocalDb() {
 let supabase: SupabaseClient | null = null;
 if (isSupabaseEnabled) {
   supabase = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!);
-  console.log('Supabase DB Client initialized.');
 } else {
   initLocalDb();
-  console.log('Local JSON DB initialized at:', JSON_DB_PATH);
 }
 
 export async function getStats(): Promise<Stats> {
   if (isSupabaseEnabled && supabase) {
     try {
-      // Fetch stats from supabase
       const { count: sigCount, error: sigError } = await supabase
         .from('signatures')
         .select('*', { count: 'exact', head: true });
@@ -103,8 +100,8 @@ export async function getStats(): Promise<Stats> {
       };
     }
   } else {
-    // Read from local JSON
     try {
+      initLocalDb();
       const data = JSON.parse(fs.readFileSync(JSON_DB_PATH, 'utf-8'));
       return {
         emails_prepared: data.stats.emails_prepared,
@@ -138,6 +135,7 @@ export async function addSignature(sig: Signature): Promise<Signature> {
     }
     return data;
   } else {
+    initLocalDb();
     const data = JSON.parse(fs.readFileSync(JSON_DB_PATH, 'utf-8'));
     const newSig = {
       ...sig,
@@ -174,6 +172,7 @@ export async function incrementStat(key: keyof Omit<Stats, 'petition_signatures'
     }
     return newValue;
   } else {
+    initLocalDb();
     const data = JSON.parse(fs.readFileSync(JSON_DB_PATH, 'utf-8'));
     if (!data.stats[key]) {
       data.stats[key] = 0;
